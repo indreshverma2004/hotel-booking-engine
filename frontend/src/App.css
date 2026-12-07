@@ -1,0 +1,153 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #202938;
+}
+
+.app {
+    min-height: 100vh;
+}
+
+.header {
+    background: #172554;
+    color: white;
+    padding: 65px 8%;
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #93c5fd;
+    margin-bottom: 14px;
+}
+
+.header h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #dbeafe;
+    font-size: 16px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 0 24px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 25px;
+}
+
+.section-heading span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.hotel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.hotel-card {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+.hotel-logo {
+    height: 180px;
+    background: #e8eefb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hotel-logo img {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+}
+
+.hotel-content {
+    padding: 24px;
+}
+
+.hotel-content h3 {
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.hotel-slug {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.hotel-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 18px;
+}
+
+.hotel-settings div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.hotel-settings span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.hotel-settings strong {
+    font-size: 15px;
+}
+
+.status {
+    text-align: center;
+    padding: 50px;
+    color: #475569;
+}
+
+.error {
+    color: #dc2626;
+}
+
+@media (max-width: 700px) {
+    .hotel-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header h1 {
+        font-size: 30px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+    }
+}

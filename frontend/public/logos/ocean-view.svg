@@ -1,0 +1,8 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="#0e7490"/>
+  <circle cx="60" cy="38" r="16" fill="#fef3c7"/>
+  <path d="M15 70Q35 55 60 70T105 70V88H15Z" fill="#bae6fd"/>
+  <path d="M15 85Q35 70 60 85T105 85V98H15Z" fill="#fff"/>
+  <text x="60" y="111" font-size="9" text-anchor="middle" fill="#fff">OCEAN VIEW</text>
+</svg>

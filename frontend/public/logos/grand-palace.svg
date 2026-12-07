@@ -1,0 +1,8 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="#172554"/>
+  <path d="M25 80V43L60 22L95 43V80H25Z" fill="#dbeafe"/>
+  <path d="M45 80V54H75V80" fill="#172554"/>
+  <path d="M18 86H102" stroke="#fbbf24" stroke-width="5"/>
+  <text x="60" y="105" font-size="9" text-anchor="middle" fill="#fff">GRAND PALACE</text>
+</svg>

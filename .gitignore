@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Generated SQLite database
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*

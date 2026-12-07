@@ -1,0 +1,93 @@
+
+{
+  "hotels": [
+    {
+      "name": "Grand Palace Hotel",
+      "slug": "grand-palace",
+      "logoUrl": "/logos/grand-palace.svg",
+      "settings": {
+        "maxStayNights": 30,
+        "maxRoomsPerBooking": 5
+      },
+      "roomTypes": [
+        {
+          "name": "Standard",
+          "description": "Comfortable room with essential amenities.",
+          "maxGuestsPerRoom": 2,
+          "nightlyRate": 2500,
+          "roomsOffered": 10
+        },
+        {
+          "name": "Deluxe",
+          "description": "Spacious room with premium furnishings.",
+          "maxGuestsPerRoom": 3,
+          "nightlyRate": 4000,
+          "roomsOffered": 8
+        },
+        {
+          "name": "Suite",
+          "description": "Luxury suite with a separate living area.",
+          "maxGuestsPerRoom": 4,
+          "nightlyRate": 6500,
+          "roomsOffered": 4
+        }
+      ],
+      "promotions": [
+        {
+          "name": "Long Weekend",
+          "percentageOff": 15,
+          "requiredDays": ["FRIDAY", "SATURDAY", "SUNDAY"]
+        },
+        {
+          "name": "Short Weekend",
+          "percentageOff": 10,
+          "requiredDays": ["SATURDAY", "SUNDAY"]
+        }
+      ]
+    },
+    {
+      "name": "Ocean View Resort",
+      "slug": "ocean-view",
+      "logoUrl": "/logos/ocean-view.svg",
+      "settings": {
+        "maxStayNights": 21,
+        "maxRoomsPerBooking": 3
+      },
+      "roomTypes": [
+        {
+          "name": "Garden View",
+          "description": "Relaxing room overlooking the resort gardens.",
+          "maxGuestsPerRoom": 2,
+          "nightlyRate": 3000,
+          "roomsOffered": 12
+        },
+        {
+          "name": "Sea View Deluxe",
+          "description": "Deluxe room with a beautiful sea view.",
+          "maxGuestsPerRoom": 3,
+          "nightlyRate": 5000,
+          "roomsOffered": 7
+        },
+        {
+          "name": "Premium Villa",
+          "description": "Private villa with premium resort facilities.",
+          "maxGuestsPerRoom": 5,
+          "nightlyRate": 9000,
+          "roomsOffered": 3
+        }
+      ],
+      "promotions": [
+        {
+          "name": "Long Weekend",
+          "percentageOff": 20,
+          "requiredDays": ["FRIDAY", "SATURDAY", "SUNDAY"]
+        },
+        {
+          "name": "Short Weekend",
+          "percentageOff": 12,
+          "requiredDays": ["SATURDAY", "SUNDAY"]
+        }
+      ]
+    }
+  ]
+}
