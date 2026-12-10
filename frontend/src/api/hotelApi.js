@@ -1,26 +1,31 @@
 
-const API_BASE_URL = "http://localhost:5000/api";
+const API_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export async function fetchHotels() {
-    const response = await fetch(`${API_BASE_URL}/hotels`);
+async function request(url) {
+    const response = await fetch(url);
+    const result = await response.json();
 
     if (!response.ok) {
-        throw new Error("Failed to fetch hotels");
+        throw new Error(result.message || "Request failed");
     }
-
-    const result = await response.json();
 
     return result.data;
 }
 
-export async function fetchHotelById(id) {
-    const response = await fetch(`${API_BASE_URL}/hotels/${id}`);
+export const getHotels = () =>
+    request(`${API_URL}/api/hotels`);
 
-    if (!response.ok) {
-        throw new Error("Failed to fetch hotel details");
-    }
+export const getHotelById = (id) =>
+    request(`${API_URL}/api/hotels/${id}`);
 
-    const result = await response.json();
+export const getHotelRooms = (id) =>
+    request(`${API_URL}/api/hotels/${id}/rooms`);
 
-    return result.data;
-}
+export const searchHotelRooms = (id, params) => {
+    const query = new URLSearchParams(params);
+
+    return request(
+        `${API_URL}/api/hotels/${id}/availability?${query}`
+    );
+};

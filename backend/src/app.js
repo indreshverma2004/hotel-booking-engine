@@ -3,6 +3,9 @@ const express = require("express");
 const cors = require("cors");
 
 const hotelRoutes = require("./routes/hotelRoutes");
+const searchRoutes = require("./routes/searchRoutes");
+const availabilityRoutes =require("./routes/availabilityRoutes");
+const roomRoutes = require("./routes/roomRoutes");
 
 const app = express();
 
@@ -17,5 +20,8 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/hotels", hotelRoutes);
+app.use("/api/search", searchRoutes);
+app.use("/api/hotels", availabilityRoutes);
+app.use("/api/hotels", roomRoutes);
 
 module.exports = app;

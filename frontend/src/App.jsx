@@ -1,97 +1,147 @@
 
 import { useEffect, useState } from "react";
-import { fetchHotels } from "./api/hotelApi";
+
+import {
+    getHotels,
+    getHotelById
+} from "./api/hotelApi";
+
+import HotelDetails from "./components/HotelDetails";
+
 import "./App.css";
 
 function App() {
+
     const [hotels, setHotels] = useState([]);
+    const [selectedHotel, setSelectedHotel] = useState(null);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        async function loadHotels() {
-            try {
-                const data = await fetchHotels();
-                setHotels(data);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        }
-
         loadHotels();
     }, []);
 
-    if (loading) {
-        return <div className="status">Loading hotels...</div>;
-    }
+    const loadHotels = async () => {
+        try {
+            setLoading(true);
 
-    if (error) {
-        return <div className="status error">{error}</div>;
+            const data = await getHotels();
+            setHotels(data);
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const openHotel = async (hotelId) => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const data = await getHotelById(hotelId);
+
+            setSelectedHotel(data);
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const goBack = () => {
+        setSelectedHotel(null);
+    };
+
+    if (loading) {
+        return <div className="loading">Loading...</div>;
     }
 
     return (
         <div className="app">
+
             <header className="header">
-                <div>
-                    <p className="eyebrow">HOTEL BOOKING ENGINE</p>
-                    <h1>Find your perfect stay</h1>
-                    <p className="subtitle">
-                        Explore our collection of hotels.
-                    </p>
-                </div>
+                <h1>Hotel Booking Engine</h1>
+                <p>Discover your perfect stay</p>
             </header>
 
-            <main className="container">
-                <div className="section-heading">
-                    <h2>Our Hotels</h2>
-                    <span>{hotels.length} hotels available</span>
-                </div>
+            <main className="main-container">
 
-                <div className="hotel-grid">
-                    {hotels.map((hotel) => (
-                        <article className="hotel-card" key={hotel.id}>
-                            <div className="hotel-logo">
-                                <img
-                                    src={hotel.logo_url}
-                                    alt={`${hotel.name} logo`}
-                                />
-                            </div>
-
-                            <div className="hotel-content">
-                                <h3>{hotel.name}</h3>
-
-                                <p className="hotel-slug">
-                                    {hotel.slug}
-                                </p>
-
-                                <div className="hotel-settings">
-                                    <div>
-                                        <span>Maximum stay</span>
-                                        <strong>
-                                            {hotel.max_stay_nights} nights
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <span>Maximum rooms per booking</span>
-                                        <strong>
-                                            {hotel.max_rooms_per_booking}
-                                        </strong>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-
-                {hotels.length === 0 && (
-                    <p className="status">
-                        No hotels found. Please add seed data.
-                    </p>
+                {error && (
+                    <div className="error-message">
+                        {error}
+                    </div>
                 )}
+
+                {selectedHotel ? (
+
+                    <HotelDetails
+                        hotel={selectedHotel}
+                        onBack={goBack}
+                    />
+
+                ) : (
+
+                    <section className="hotel-listing">
+
+                        <h2>Explore Our Hotels</h2>
+
+                        <p className="section-description">
+                            Choose a hotel to explore its rooms
+                            and check availability.
+                        </p>
+
+                        <div className="hotel-grid">
+
+                            {hotels.map(hotel => (
+
+                                <div
+                                    className="hotel-card"
+                                    key={hotel.id}
+                                >
+
+                                    {hotel.logo_url && (
+                                        <img
+                                            src={hotel.logo_url}
+                                            alt={hotel.name}
+                                        />
+                                    )}
+
+                                    <div className="hotel-card-content">
+
+                                        <h3>{hotel.name}</h3>
+
+                                        <p>{hotel.slug}</p>
+
+                                        <button
+                                            onClick={() =>
+                                                openHotel(hotel.id)
+                                            }
+                                        >
+                                            View Hotel →
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            ))}
+
+                        </div>
+
+                        {hotels.length === 0 && (
+                            <p>No hotels available currently.</p>
+                        )}
+
+                    </section>
+
+                )}
+
             </main>
+
         </div>
     );
 }
