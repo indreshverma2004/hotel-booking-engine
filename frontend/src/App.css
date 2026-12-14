@@ -266,3 +266,177 @@ button:hover {
         text-align: left;
     }
 }
+
+
+/* PHASE 3 - BOOKING FORM */
+
+.booking-form-section {
+    margin-top: 35px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.booking-form-section h2 {
+    margin-bottom: 20px;
+}
+
+.booking-form-section form {
+    display: grid;
+    gap: 18px;
+    max-width: 600px;
+}
+
+.booking-form-section form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.booking-form-section label {
+    font-weight: 600;
+}
+
+.booking-form-section input {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.selected-room-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 22px;
+}
+
+.selected-room-summary h3 {
+    margin-top: 0;
+}
+
+.selected-room-summary strong {
+    font-size: 20px;
+}
+
+.promo-message {
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.price-breakdown {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+.price-breakdown h3 {
+    margin-bottom: 0;
+}
+
+.secondary-button {
+    background: #64748b !important;
+}
+
+/* BOOKING CONFIRMATION */
+
+.confirmation-page {
+    display: flex;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+.confirmation-card {
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.confirmation-success {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.success-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 50%;
+    font-size: 35px;
+    font-weight: bold;
+}
+
+.confirmation-success h1 {
+    color: #15803d;
+}
+
+.booking-reference {
+    text-align: center;
+    padding: 18px;
+    margin-bottom: 20px;
+    background: #f0f9ff;
+    border-radius: 9px;
+}
+
+.booking-reference span {
+    color: #475569;
+    font-size: 14px;
+}
+
+.booking-reference h2 {
+    margin-bottom: 0;
+    letter-spacing: 2px;
+}
+
+.confirmation-section {
+    padding: 18px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.confirmation-section h3 {
+    margin-top: 0;
+}
+
+.confirmation-section p {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.confirmation-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #d1d5db;
+    font-size: 20px;
+}
+
+.primary-button {
+    width: 100%;
+    margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+    .booking-form-section,
+    .confirmation-card {
+        padding: 18px;
+    }
+
+    .confirmation-total {
+        font-size: 17px;
+    }
+}
+

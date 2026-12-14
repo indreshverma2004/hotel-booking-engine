@@ -6,6 +6,7 @@ const hotelRoutes = require("./routes/hotelRoutes");
 const searchRoutes = require("./routes/searchRoutes");
 const availabilityRoutes =require("./routes/availabilityRoutes");
 const roomRoutes = require("./routes/roomRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 
 const app = express();
 
@@ -23,5 +24,6 @@ app.use("/api/hotels", hotelRoutes);
 app.use("/api/search", searchRoutes);
 app.use("/api/hotels", availabilityRoutes);
 app.use("/api/hotels", roomRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 module.exports = app;

@@ -90,3 +90,19 @@ ON rooms_offered(room_type_id, offer_date);
 
 CREATE INDEX IF NOT EXISTS idx_booking_nights_room_date
 ON booking_nights(room_type_id, stay_date);
+
+
+
+
+CREATE TABLE IF NOT EXISTS booking_pricing (
+    booking_id INTEGER PRIMARY KEY,
+    subtotal REAL NOT NULL CHECK (subtotal >= 0),
+    discount REAL NOT NULL DEFAULT 0 CHECK (discount >= 0),
+    total_amount REAL NOT NULL CHECK (total_amount >= 0),
+    promotion_id INTEGER,
+    promotion_name TEXT,
+    FOREIGN KEY (booking_id)
+        REFERENCES bookings(id) ON DELETE CASCADE,
+    FOREIGN KEY (promotion_id)
+        REFERENCES promotions(id) ON DELETE SET NULL
+);
