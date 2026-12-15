@@ -63,11 +63,20 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
     }, [hotel.id]);
 
     const handleChange = (e) => {
-        setForm(prev => ({
-            ...prev,
-            [e.target.name]: e.target.value
-        }));
-    };
+    const { name, value } = e.target;
+
+    setForm(prev => ({
+        ...prev,
+        [name]: value
+    }));
+
+    // Previous availability no longer matches the search inputs.
+    setResults(null);
+    setSelectedRoom(null);
+    setQuote(null);
+    setPromoMessage("");
+    setError("");
+};
 
     const handleSearch = async (e) => {
         e.preventDefault();
