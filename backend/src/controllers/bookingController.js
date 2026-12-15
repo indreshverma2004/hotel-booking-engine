@@ -4,19 +4,34 @@ const bookingService = require("../services/bookingService");
 class BookingController {
     createBooking(req, res) {
         try {
-            const booking = bookingService.createBooking(req.body);
+            const idempotencyKey = req.get("Idempotency-Key");
 
-            return res.status(201).json({
+            const booking = bookingService.createBooking(
+                req.body,
+                idempotencyKey
+            );
+
+            return res.status(booking.replayed ? 200 : 201).json({
                 success: true,
-                message: "Booking confirmed successfully.",
+                message: booking.replayed
+                    ? "Booking already processed. Returning the original booking."
+                    : "Booking created successfully.",
                 data: booking
             });
         } catch (error) {
-            return res.status(error.statusCode || 500).json({
-                success: false,
-                message: error.message || "Unable to create booking."
-            });
-        }
+    console.error("========== BOOKING ERROR ==========");
+    console.error(error);
+    console.error("===================================");
+
+    const statusCode = error.statusCode || (
+        error.message === "ROOMS_UNAVAILABLE" ? 409 : 500
+    );
+
+    return res.status(statusCode).json({
+        success: false,
+        message: error.message || "Unable to create booking."
+    });
+}
     }
 
     getBooking(req, res) {

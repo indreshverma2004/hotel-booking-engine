@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
     getHotelRooms,
@@ -36,13 +36,21 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
     const [promoLoading, setPromoLoading] = useState(false);
     const [bookingLoading, setBookingLoading] = useState(false);
 
+    // Phase 4: Keep the same key for retries of the same request.
+    const idempotencyRef = useRef(null);
+
+    // Prevent multiple submissions before React updates the UI.
+    const bookingInFlightRef = useRef(false);
+
     const today = new Date().toISOString().slice(0, 10);
 
     useEffect(() => {
         const loadRooms = async () => {
             try {
                 setRoomsLoading(true);
+
                 const data = await getHotelRooms(hotel.id);
+
                 setRoomTypes(data.rooms || []);
             } catch (err) {
                 setError(err.message);
@@ -85,6 +93,7 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
             setResults(null);
             setSelectedRoom(null);
             setQuote(null);
+            idempotencyRef.current = null;
 
             const data = await searchHotelRooms(hotel.id, {
                 ...form,
@@ -102,14 +111,19 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
 
     const selectRoom = (room) => {
         setSelectedRoom(room);
+
         setGuest({
             guestName: "",
             guestEmail: "",
             promotionName: ""
         });
+
         setQuote(null);
         setPromoMessage("");
         setError("");
+
+        // A newly selected room starts a new booking attempt.
+        idempotencyRef.current = null;
     };
 
     const handleGuestChange = (e) => {
@@ -158,6 +172,43 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
         }
     };
 
+    // Generate a unique key for a new booking request.
+    const generateIdempotencyKey = () => {
+        if (window.crypto && window.crypto.randomUUID) {
+            return window.crypto.randomUUID();
+        }
+
+        return (
+            Date.now().toString(36) +
+            "-" +
+            Math.random().toString(36).substring(2) +
+            "-" +
+            Math.random().toString(36).substring(2)
+        );
+    };
+
+    const getIdempotencyKey = (payload) => {
+        const requestSignature = JSON.stringify(payload);
+
+        // Reuse the key if this is a retry of the same request.
+        if (
+            idempotencyRef.current &&
+            idempotencyRef.current.signature === requestSignature
+        ) {
+            return idempotencyRef.current.key;
+        }
+
+        // Different booking details require a new key.
+        const newKey = generateIdempotencyKey();
+
+        idempotencyRef.current = {
+            signature: requestSignature,
+            key: newKey
+        };
+
+        return newKey;
+    };
+
     const handleBooking = async (e) => {
         e.preventDefault();
 
@@ -165,16 +216,39 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
             return;
         }
 
+        // Synchronous guard against double-clicks.
+        if (bookingInFlightRef.current) {
+            return;
+        }
+
+        const bookingPayload = getBookingPayload();
+
         try {
+            bookingInFlightRef.current = true;
             setBookingLoading(true);
             setError("");
 
-            const booking = await createBooking(getBookingPayload());
+            // The same payload always gets the same key.
+            const idempotencyKey =
+                getIdempotencyKey(bookingPayload);
+
+            const booking = await createBooking(
+                bookingPayload,
+                idempotencyKey
+            );
+
+            // Booking succeeded. A future booking gets a new key.
+            idempotencyRef.current = null;
 
             onBookingConfirmed(booking);
         } catch (err) {
             setError(err.message);
+
+            // Do not clear the key here.
+            // If the request reached the server but the response
+            // was lost, retrying with the same key prevents duplicates.
         } finally {
+            bookingInFlightRef.current = false;
             setBookingLoading(false);
         }
     };
@@ -372,7 +446,7 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
                             <button
                                 type="button"
                                 onClick={handleValidatePromotion}
-                                disabled={promoLoading}
+                                disabled={promoLoading || bookingLoading}
                             >
                                 {promoLoading ? "Validating..." : "Apply Promotion"}
                             </button>
@@ -404,7 +478,11 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
 
                         <button
                             type="button"
-                            onClick={() => setSelectedRoom(null)}
+                            onClick={() => {
+                                setSelectedRoom(null);
+                                idempotencyRef.current = null;
+                            }}
+                            disabled={bookingLoading}
                             className="secondary-button"
                         >
                             Cancel

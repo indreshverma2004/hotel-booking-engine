@@ -7,7 +7,7 @@ async function request(url, options = {}) {
         ...options,
         headers: {
             "Content-Type": "application/json",
-            ...options.headers
+            ...(options.headers || {})
         }
     });
 
@@ -15,12 +15,18 @@ async function request(url, options = {}) {
 
     try {
         result = await response.json();
-    } catch {
-        throw new Error("Invalid server response.");
+    } catch (error) {
+        throw new Error("Invalid response received from server.");
     }
 
     if (!response.ok) {
-        throw new Error(result.message || "Request failed");
+        const error = new Error(
+            result.message || "Request failed."
+        );
+
+        error.status = response.status;
+
+        throw error;
     }
 
     return result.data;
@@ -43,19 +49,22 @@ export const searchHotelRooms = (id, params) => {
     );
 };
 
-export const createBooking = (bookingData) =>
-    request(`${API_URL}/api/bookings`, {
+export const createBooking = (bookingData, idempotencyKey) => {
+    return request(`${API_URL}/api/bookings`, {
         method: "POST",
+        headers: {
+            "Idempotency-Key": idempotencyKey
+        },
         body: JSON.stringify(bookingData)
     });
+};
 
 export const getBooking = (reference) =>
-    request(
-        `${API_URL}/api/bookings/${encodeURIComponent(reference)}`
-    );
+    request(`${API_URL}/api/bookings/${reference}`);
 
-export const validatePromotion = (promotionData) =>
-    request(`${API_URL}/api/bookings/validate-promo`, {
+export const validatePromotion = (data) => {
+    return request(`${API_URL}/api/bookings/validate-promo`, {
         method: "POST",
-        body: JSON.stringify(promotionData)
+        body: JSON.stringify(data)
     });
+};
