@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS hotels (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
-    logo_url TEXT NOT NULL
+    logo_url TEXT NOT NULL,
+    timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'
 );
 
 CREATE TABLE IF NOT EXISTS hotel_settings (

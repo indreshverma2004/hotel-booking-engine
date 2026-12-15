@@ -8,6 +8,7 @@ function getAllHotels() {
             h.name,
             h.slug,
             h.logo_url,
+            h.timezone,
             hs.max_stay_nights,
             hs.max_rooms_per_booking
         FROM hotels h
@@ -23,6 +24,7 @@ function getHotelById(hotelId) {
             h.name,
             h.slug,
             h.logo_url,
+            h.timezone,
             hs.max_stay_nights,
             hs.max_rooms_per_booking
         FROM hotels h

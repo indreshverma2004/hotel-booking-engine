@@ -42,7 +42,35 @@ function HotelDetails({ hotel, onBack, onBookingConfirmed }) {
     // Prevent multiple submissions before React updates the UI.
     const bookingInFlightRef = useRef(false);
 
-    const today = new Date().toISOString().slice(0, 10);
+    const getTodayInTimeZone = (timeZone) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const values = {};
+
+    for (const part of parts) {
+        if (part.type !== "literal") {
+            values[part.type] = part.value;
+        }
+    }
+
+    return `${values.year}-${values.month}-${values.day}`;
+};
+
+const timeZone = hotel.timezone || "Asia/Kolkata";
+
+const today = (() => {
+    try {
+        return getTodayInTimeZone(timeZone);
+    } catch (error) {
+        console.error("Invalid hotel timezone:", timeZone);
+        return "";
+    }
+})();
 
     useEffect(() => {
         const loadRooms = async () => {

@@ -5,6 +5,7 @@
       "name": "Grand Palace Hotel",
       "slug": "grand-palace",
       "logoUrl": "/logos/grand-palace.svg",
+      "timezone": "Asia/Kolkata",
       "settings": {
         "maxStayNights": 30,
         "maxRoomsPerBooking": 5
@@ -49,6 +50,7 @@
       "name": "Ocean View Resort",
       "slug": "ocean-view",
       "logoUrl": "/logos/ocean-view.svg",
+      "timezone": "Asia/Kolkata",
       "settings": {
         "maxStayNights": 21,
         "maxRoomsPerBooking": 3

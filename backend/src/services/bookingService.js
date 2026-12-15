@@ -1,6 +1,6 @@
-
 const crypto = require("crypto");
 const bookingRepository = require("../repositories/bookingRepository");
+const { getHotelToday } = require("../utils/dateUtils");
 
 class BookingService {
     // ----------------------------------------
@@ -52,27 +52,44 @@ class BookingService {
     // ----------------------------------------
     // Utility: Validate booking dates
     // ----------------------------------------
-    validateDates(checkIn, checkOut) {
-        const start = this.parseDate(checkIn);
-        const end = this.parseDate(checkOut);
+    
+validateDates(checkIn, checkOut, timeZone,now = new Date()) {
+    const start = this.parseDate(checkIn);
+    const end = this.parseDate(checkOut);
 
-        if (start >= end) {
-            throw this.createError(
-                "Check-out date must be after check-in date."
-            );
-        }
-
-        const today = new Date();
-        today.setUTCHours(0, 0, 0, 0);
-
-        if (start < today) {
-            throw this.createError(
-                "Check-in date cannot be in the past."
-            );
-        }
-
-        return this.getStayDates(checkIn, checkOut);
+    if (start >= end) {
+        throw this.createError(
+            "Check-out date must be after check-in date."
+        );
     }
+
+    if (!timeZone) {
+        throw this.createError(
+            "Hotel timezone is not configured.",
+            500
+        );
+    }
+
+    let today;
+
+    try {
+        today = getHotelToday(timeZone,now);
+    } catch (error) {
+        throw this.createError(
+            "Invalid hotel timezone configuration.",
+            500
+        );
+    }
+
+    if (checkIn < today) {
+        throw this.createError(
+            `Check-in date cannot be before the hotel's local date (${today}).`
+        );
+    }
+
+    return this.getStayDates(checkIn, checkOut);
+}
+
 
     // ----------------------------------------
     // Utility: Parse promotion weekdays
@@ -183,7 +200,7 @@ class BookingService {
             );
         }
 
-        const stayDates = this.validateDates(checkIn, checkOut);
+        const stayDates = this.validateDates(checkIn, checkOut,hotel.timezone);
 
         if (
             stayDates.length > Number(settings.max_stay_nights)
