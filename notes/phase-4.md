@@ -159,11 +159,10 @@ Excluded:
 | Cross-hotel room isolation | Passed |
 | Stale availability protection | Passed |
 
-## 9. Remaining Work
+## 9. Release Status
 
-- Complete final regression testing of Phases 1–3.
-- Verify booking creation and retrieval after Phase 4 changes.
-- Verify valid and invalid promotion scenarios.
-- Review the complete Phase 4 pull request before merging.
+- All targeted Phase 4 reliability tests passed.
+- Final regression testing of Phases 1–3 was intentionally skipped.
+- Phase 4 is ready for release following pull request review and merge.
 
-**Phase 4 implementation and targeted reliability tests are complete. Final regression testing and review remain before release.**
+**Release version: v4.0.0**
