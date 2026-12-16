@@ -3,21 +3,14 @@ const db = require("./config/database");
 const initializeDatabase = require("./config/initializeDatabase");
 const seedData = require("../data/hotels.json");
 
-function getDateAfterDays(days) {
-    const date = new Date();
-
-    date.setUTCHours(12, 0, 0, 0);
-    date.setUTCDate(date.getUTCDate() + days);
-
-    return date.toISOString().split("T")[0];
-}
+const { getDateAfterDays, isValidTimeZone } = require("./utils/dateUtils");
 
 function seedDatabase() {
     initializeDatabase();
 
     const insertHotel = db.prepare(`
-        INSERT INTO hotels (name, slug, logo_url)
-        VALUES (?, ?, ?)
+        INSERT INTO hotels (name, slug, logo_url, timezone)
+        VALUES (?, ?, ?, ?)
     `);
 
     const insertSettings = db.prepare(`
@@ -51,7 +44,7 @@ function seedDatabase() {
     `);
 
     const seedTransaction = db.transaction(() => {
-        // Clear previous development seed records.
+        // WARNING: Running this seed resets existing development bookings.
         db.prepare("DELETE FROM booking_nights").run();
         db.prepare("DELETE FROM bookings").run();
         db.prepare("DELETE FROM promotions").run();
@@ -62,10 +55,19 @@ function seedDatabase() {
         db.prepare("DELETE FROM hotels").run();
 
         for (const hotel of seedData.hotels) {
+            const timezone = hotel.timezone || "Asia/Kolkata";
+
+            if (!isValidTimeZone(timezone)) {
+                throw new Error(
+                    `Invalid timezone "${timezone}" for hotel "${hotel.name}"`
+                );
+            }
+
             const hotelResult = insertHotel.run(
                 hotel.name,
                 hotel.slug,
-                hotel.logoUrl
+                hotel.logoUrl,
+                timezone
             );
 
             const hotelId = Number(hotelResult.lastInsertRowid);
@@ -87,7 +89,7 @@ function seedDatabase() {
                 const roomTypeId = Number(roomResult.lastInsertRowid);
 
                 for (let day = 0; day < 60; day++) {
-                    const date = getDateAfterDays(day);
+                    const date = getDateAfterDays(day, timezone);
 
                     insertRate.run(
                         roomTypeId,

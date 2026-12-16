@@ -1,6 +1,12 @@
 
 const db = require("../config/database");
 
+function createRepositoryError(message, statusCode = 400) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+}
+
 class BookingRepository {
     getHotel(hotelId) {
         return db.prepare(`
@@ -55,9 +61,50 @@ class BookingRepository {
         return Math.max(0, offered.total - booked.total);
     }
 
-    createBooking(booking, stayDates, pricing) {
+    getBookingById(bookingId) {
+        return db.prepare(`
+            SELECT
+                b.*,
+                h.name AS hotel_name,
+                rt.name AS room_type_name,
+                rt.description AS room_description,
+                bp.subtotal,
+                bp.discount,
+                bp.total_amount,
+                bp.promotion_name
+            FROM bookings b
+            JOIN hotels h ON h.id = b.hotel_id
+            JOIN room_types rt ON rt.id = b.room_type_id
+            LEFT JOIN booking_pricing bp ON bp.booking_id = b.id
+            WHERE b.id = ?
+        `).get(bookingId);
+    }
+
+    createBooking(booking, stayDates, pricing, idempotency) {
         const transaction = db.transaction(() => {
-            // Recheck inventory inside the transaction.
+
+            // 1. Check whether this request was already processed.
+            const existingRequest = db.prepare(`
+                SELECT idempotency_key, request_hash, booking_id
+                FROM idempotency_keys
+                WHERE idempotency_key = ?
+            `).get(idempotency.key);
+
+            if (existingRequest) {
+                if (existingRequest.request_hash !== idempotency.requestHash) {
+                    throw createRepositoryError(
+                        "This idempotency key was already used with different booking details.",
+                        409
+                    );
+                }
+
+                return {
+                    bookingId: existingRequest.booking_id,
+                    replayed: true
+                };
+            }
+
+            // 2. Recheck inventory inside the write transaction.
             for (const date of stayDates) {
                 const available = this.getAvailableRooms(
                     booking.room_type_id,
@@ -65,12 +112,14 @@ class BookingRepository {
                 );
 
                 if (available < booking.rooms) {
-                    throw new Error(
-                        `Only ${available} rooms are available on ${date}.`
+                    throw createRepositoryError(
+                        `Only ${available} room(s) are available on ${date}.`,
+                        409
                     );
                 }
             }
 
+            // 3. Create the booking.
             const result = db.prepare(`
                 INSERT INTO bookings (
                     hotel_id,
@@ -99,6 +148,7 @@ class BookingRepository {
 
             const bookingId = Number(result.lastInsertRowid);
 
+            // 4. Insert individual booking nights.
             const insertNight = db.prepare(`
                 INSERT INTO booking_nights (
                     booking_id,
@@ -118,6 +168,7 @@ class BookingRepository {
                 );
             }
 
+            // 5. Store booking pricing.
             db.prepare(`
                 INSERT INTO booking_pricing (
                     booking_id,
@@ -137,10 +188,28 @@ class BookingRepository {
                 pricing.promotionName
             );
 
-            return bookingId;
+            // 6. Save the idempotency key in the SAME transaction.
+            db.prepare(`
+                INSERT INTO idempotency_keys (
+                    idempotency_key,
+                    request_hash,
+                    booking_id
+                )
+                VALUES (?, ?, ?)
+            `).run(
+                idempotency.key,
+                idempotency.requestHash,
+                bookingId
+            );
+
+            return {
+                bookingId,
+                replayed: false
+            };
         });
 
-        return transaction();
+        // IMMEDIATE obtains the SQLite write lock before checking inventory.
+        return transaction.immediate();
     }
 
     getBookingByReference(reference) {
@@ -170,6 +239,16 @@ class BookingRepository {
             ORDER BY stay_date
         `).all(bookingId);
     }
+
+    getIdempotencyRecord(key) {
+    return db.prepare(`
+        SELECT idempotency_key, request_hash, booking_id
+        FROM idempotency_keys
+        WHERE idempotency_key = ?
+    `).get(key);
 }
+}
+
+
 
 module.exports = new BookingRepository();

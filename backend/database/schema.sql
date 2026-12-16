@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS hotels (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
-    logo_url TEXT NOT NULL
+    logo_url TEXT NOT NULL,
+    timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'
 );
 
 CREATE TABLE IF NOT EXISTS hotel_settings (
@@ -106,3 +107,57 @@ CREATE TABLE IF NOT EXISTS booking_pricing (
     FOREIGN KEY (promotion_id)
         REFERENCES promotions(id) ON DELETE SET NULL
 );
+
+
+
+-- Phase 4: Idempotency
+
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idempotency_key TEXT NOT NULL UNIQUE,
+    request_hash TEXT NOT NULL,
+    booking_id INTEGER NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (booking_id)
+        REFERENCES bookings(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_idempotency_booking
+ON idempotency_keys(booking_id);
+
+
+-- Phase 4: Database-level inventory protection
+
+CREATE TRIGGER IF NOT EXISTS prevent_room_overbooking
+BEFORE INSERT ON booking_nights
+FOR EACH ROW
+BEGIN
+    SELECT CASE
+        WHEN
+            COALESCE(
+                (
+                    SELECT SUM(rooms_count)
+                    FROM rooms_offered
+                    WHERE room_type_id = NEW.room_type_id
+                    AND offer_date = NEW.stay_date
+                ),
+                0
+            )
+            <
+            (
+                COALESCE(
+                    (
+                        SELECT SUM(bn.rooms_booked)
+                        FROM booking_nights bn
+                        JOIN bookings b ON b.id = bn.booking_id
+                        WHERE bn.room_type_id = NEW.room_type_id
+                        AND bn.stay_date = NEW.stay_date
+                        AND LOWER(b.status) != 'cancelled'
+                    ),
+                    0
+                ) + NEW.rooms_booked
+            )
+        THEN RAISE(ABORT, 'ROOMS_UNAVAILABLE')
+    END;
+END;
